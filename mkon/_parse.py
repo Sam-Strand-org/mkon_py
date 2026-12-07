@@ -84,6 +84,7 @@ _KEY_PLAIN_RE = re.compile(r"[^\n\r{}\[\],:]*")
 # контекст quoteless-строки
 IN_ARRAY, IN_OBJECT = 1, 2
 _ROOT_DATETIME_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:")
+_TRAILING = "Syntax error, found trailing characters"
 _PUNCTUATORS = frozenset("{}[],:")
 
 
@@ -194,6 +195,15 @@ class _Parser:
         if end < 0:
             self.jump(self.n)
             self.error("Bad multiline string")
+        # Цепочка из четырёх и более кавычек делится симметрично с открывающей:
+        # разделитель забирает ПОСЛЕДНИЕ три кавычки, а лишние принадлежат
+        # содержимому (''''hello'''' → "'hello'"). Правило работает только для
+        # формы в одну строку (перед цепочкой есть текст): кавычки на пустой
+        # строке остаются ошибкой и не ломают отступ закрытия. Так же в mkon-js.
+        line_start = self.text.rfind("\n", 0, end) + 1
+        if self.text[line_start:end].strip():
+            while self.text[end + 3:end + 4] == "'":
+                end += 1
         self.jump(end + 3)
 
         raw = self.text[start:end].replace("\r", "")
@@ -519,7 +529,7 @@ class _Parser:
         c_at = self.at
         self.white()
         if self.ch:
-            self.error("Syntax error, found trailing characters")
+            self.error(_TRAILING)
         if self.keep:
             b = "\n".join(c)
             a = "\n".join(self.read_comment_at(c_at))
@@ -559,9 +569,15 @@ class _Parser:
 
         try:
             return self.check_trailing(self.object(True), c)
-        except MkonDecodeError:
+        except MkonDecodeError as e:
             self.at, self.ch = state
-            return self.check_trailing(self.value(), c)
+            try:
+                return self.check_trailing(self.value(), c)
+            except MkonDecodeError as e2:
+                # как в mkon-js: показываем ошибку того разбора, который
+                # продвинулся дальше по тексту. TRAILING у value() означает,
+                # что объект разобрался лучше (осталось то, что value не съел).
+                raise (e if e2.msg == _TRAILING or e.pos > e2.pos else e2) from None
 
 
 def loads(
