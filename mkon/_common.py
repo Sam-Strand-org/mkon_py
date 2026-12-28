@@ -11,7 +11,7 @@ JS-версия — эталон, Python-версия должна давать 
 * Числа пишутся по алгоритму `Number.prototype.toString` (`1e+21`, `1e-7`, `100`).
 """
 
-from __future__ import annotations
+
 
 import math
 import re

@@ -1,6 +1,6 @@
 """Общие помощники тестов: tagged JSON, строгое сравнение, вызов JS-моста."""
 
-from __future__ import annotations
+
 
 import json
 import math

@@ -9,7 +9,7 @@ quoteless-значениях) проходятся регулярками «па
 принимаются на тех же символах и в том же порядке, что и в JS.
 """
 
-from __future__ import annotations
+
 
 import re
 from datetime import datetime

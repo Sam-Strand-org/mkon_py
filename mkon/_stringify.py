@@ -8,7 +8,7 @@ JS-особенностей, которые повторены намеренн�
 * длина для порога `condense` и сортировка `sortProps` — по UTF-16.
 """
 
-from __future__ import annotations
+
 
 import re
 from decimal import Decimal

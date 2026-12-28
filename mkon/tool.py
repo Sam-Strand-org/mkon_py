@@ -10,7 +10,7 @@ r"""Командная строка: проверка и форматирова�
 Комментарии при форматировании сохраняются (кроме --to-json).
 """
 
-from __future__ import annotations
+
 
 import argparse
 import json
